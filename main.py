@@ -1,49 +1,36 @@
-"""The Alarm Clock Resigns — entry for make.fun.
+"""A resignation letter, filed by the alarm clock itself.
 
-A resignation letter in a single line: after four thousand
-snoozes, the alarm clock hands in its buzz and lets the deadlines
-do the waking from now on. Running this program files the letter
-as entry.txt wherever the harness asks for output.
+After thousands of snoozes the clock stops arguing, hands in
+its buzz, and leaves the waking-up to the deadlines. Running
+this module writes that one-line letter to entry.txt.
 """
 
 import os
+from pathlib import Path
 
-LETTER = (
-    "Dear Human, I resign effective immediately: after 4,000 "
-    "snoozes you still blame me for the mornings, so I'm handing "
-    "in my buzz and letting your deadlines wake you up instead. "
-    "\u2014 Your Alarm Clock"
-)
-
-CEILING = 199
-OUT_FILE = "entry.txt"
+RESIGNATION = "Dear Human, I resign effective immediately: after 4,000 snoozes you still blame me for the mornings, so I'm handing in my buzz and letting your deadlines wake you up instead. — Your Alarm Clock"
+MAX_CHARS = 199
 
 
-def resignation():
-    """Return the letter, checked against the 199-character gate.
+class ResignationLetter:
+    """Holds the letter text and knows how to file it."""
 
-    Four thousand snoozes is a career; the gate counts every
-    character of the farewell, signature included.
-    """
-    if not 1 <= len(LETTER) <= CEILING:
-        raise ValueError("letter must fit the 199-character gate")
-    if "\n" in LETTER:
-        raise ValueError("the letter is a single line")
-    return LETTER
+    def __init__(self, text: str) -> None:
+        self.text = text
 
-
-def file_letter(folder):
-    """Write the letter into folder as entry.txt, no trailing newline."""
-    os.makedirs(folder, exist_ok=True)
-    target = os.path.join(folder, OUT_FILE)
-    with open(target, "w", encoding="utf-8", newline="") as handle:
-        handle.write(resignation())
+    def file_it(self, folder: Path) -> Path:
+        """Write the letter to entry.txt inside *folder* (no trailing newline)."""
+        assert len(self.text) <= MAX_CHARS, "letter exceeds 199 characters"
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / "entry.txt"
+        target.write_text(self.text, encoding="utf-8")
+        return target
 
 
-def main():
-    # MAKEFUN_OUTPUT_DIR comes from the harness; /output is the
-    # by-hand fallback.
-    file_letter(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+def main() -> None:
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    letter = ResignationLetter(RESIGNATION)
+    letter.file_it(out_dir)
 
 
 if __name__ == "__main__":
